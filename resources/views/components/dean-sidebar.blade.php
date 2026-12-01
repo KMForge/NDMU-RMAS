@@ -67,8 +67,7 @@
         <div class="space-y-1.5 pt-2">
             <div class="mb-2.5 flex items-center gap-2 px-3"><span class="h-3 w-1 rounded-full bg-[#eebc3f]"></span><span class="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300/80">Research Forms</span></div>
             <a href="{{ route('official-forms.workspace.index') }}" class="{{ $base }} {{ $normal }}">
-                <span class="flex items-center gap-3"><i class="ph ph-file-pdf text-lg transition-transform group-hover:scale-110"></i>Official Forms</span>
-                <span class="flex items-center gap-2"><x-sidebar-count-badge :count="$badges['forms'] ?? 0" label="forms awaiting action" /><i class="ph ph-caret-right text-xs"></i></span>
+                <span class="flex items-center gap-3"><i class="ph ph-file-pdf text-lg transition-transform group-hover:scale-110"></i>Official Forms</span>                <span class="flex items-center gap-2"><x-sidebar-count-badge :count="$badges['forms'] ?? 0" label="forms awaiting action" /><i class="ph ph-caret-right text-xs"></i></span>
             </a>
         </div>
     </nav>
