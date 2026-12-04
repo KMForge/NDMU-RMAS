@@ -105,7 +105,7 @@ Install the following before setting up the project:
 - Composer 2
 - Node.js 22 or newer with npm
 - Git
-- A Supabase project or another PostgreSQL database
+- MySQL 8.4 LTS for Laragon on Windows, or a Supabase/PostgreSQL database for existing deployments. See the [Laragon setup](docs/LARAGON_MYSQL.md).
 
 SQLite can be used for automated tests and a basic local smoke test. Supabase/PostgreSQL requires the `pdo_pgsql` PHP extension.
 

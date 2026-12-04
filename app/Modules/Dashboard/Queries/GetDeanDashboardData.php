@@ -42,7 +42,7 @@ class GetDeanDashboardData
             : collect();
 
         $groupCounts = (clone $groupsQuery)
-            ->selectRaw("COUNT(*) AS total, COUNT(*) FILTER (WHERE status = 'active') AS active")
+            ->selectRaw("COUNT(*) AS total, COUNT(CASE WHEN status = 'active' THEN 1 END) AS active")
             ->first();
         $archivedResearchCount = (clone $groupsQuery)
             ->whereHas('researchGroup.currentProject', fn (Builder $project) => $project->where('status', 'archived'))
