@@ -21,7 +21,7 @@ class RegisterStudentRequest extends FormRequest
         $programs = collect(config('academic.programs', []))->pluck('label')->all();
 
         $rules = [
-            'student_id' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9-]+$/', 'unique:users,student_id'],
+            'student_id' => ['required', 'string', 'digits:7', 'unique:users,student_id'],
             'first_name' => ['required', 'string', 'max:100'],
             'middle_name' => ['nullable', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
@@ -38,6 +38,13 @@ class RegisterStudentRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    public function messages(): array
+    {
+        return [
+            'student_id.digits' => 'Enter the 7-digit student ID issued by NDMU, including your four-digit first enrollment year.',
+        ];
     }
 
     protected function prepareForValidation(): void
@@ -64,7 +71,6 @@ class RegisterStudentRequest extends FormRequest
         }
 
         $this->merge([
-            'student_id' => mb_strtoupper(trim((string) $this->input('student_id'))),
             'first_name' => $firstName ?: null,
             'middle_name' => $middleName ?: null,
             'last_name' => $lastName ?: null,

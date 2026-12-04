@@ -27,6 +27,7 @@ class TestUserSeeder extends Seeder
             ['email' => 'student.test@ndmu.edu.ph'],
             [
                 'name' => 'Test Student Researcher',
+                'student_id' => '2026999',
                 'password' => Hash::make('Password!12345'),
                 'status' => AccountStatus::Active,
                 'approved_at' => now(),

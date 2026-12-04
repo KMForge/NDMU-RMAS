@@ -103,7 +103,7 @@ class CsdEvaluationUserSeeder extends Seeder
     private function seedStudents(Department $department, Program $program, string $programLabel): void
     {
         foreach (range(1, self::STUDENT_COUNT) as $number) {
-            $studentNumber = sprintf('STU-CSD-EVAL-%03d', $number);
+            $studentNumber = sprintf('2026%03d', 950 + $number);
             $user = User::query()->updateOrCreate(
                 ['email' => "student{$number}@ndmu.edu.ph"],
                 [

@@ -23,32 +23,32 @@ class CsdDryRunStudentSeeder extends Seeder
         [
             'name' => 'CSD Dry Run Student 1',
             'email' => 'csd.dryrun1@ndmu.edu.ph',
-            'student_id' => 'STU-CSD-2026-001',
+            'student_id' => '2026949',
         ],
         [
             'name' => 'CSD Dry Run Student 2',
             'email' => 'csd.dryrun2@ndmu.edu.ph',
-            'student_id' => 'STU-CSD-2026-002',
+            'student_id' => '2026948',
         ],
         [
             'name' => 'CSD Dry Run Student 3',
             'email' => 'csd.dryrun3@ndmu.edu.ph',
-            'student_id' => 'STU-CSD-2026-003',
+            'student_id' => '2026947',
         ],
         [
             'name' => 'CSD Dry Run Student 4',
             'email' => 'csd.dryrun4@ndmu.edu.ph',
-            'student_id' => 'STU-CSD-2026-004',
+            'student_id' => '2026946',
         ],
         [
             'name' => 'CSD Dry Run Student 5',
             'email' => 'csd.dryrun5@ndmu.edu.ph',
-            'student_id' => 'STU-CSD-2026-005',
+            'student_id' => '2026945',
         ],
         [
             'name' => 'CSD Dry Run Student 6',
             'email' => 'csd.dryrun6@ndmu.edu.ph',
-            'student_id' => 'STU-CSD-2026-006',
+            'student_id' => '2026944',
         ],
     ];
 

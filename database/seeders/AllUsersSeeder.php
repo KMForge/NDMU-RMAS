@@ -384,11 +384,11 @@ class AllUsersSeeder extends Seeder
     private function seedPendingStudentAccounts(): void
     {
         $accounts = [
-            ['Juan Dela Cruz', 'juan.delacruz@ndmu.edu.ph', 'STU-2026-0051', 'BSCE', '3rd'],
-            ['Ana Reyes', 'ana.reyes@ndmu.edu.ph', 'STU-2026-0052', 'BSIT', '4th'],
-            ['Kevin Aguila', 'kevin.aguila@ndmu.edu.ph', 'STU-2026-0053', 'BSARCH', '2nd'],
-            ['Clara Nieto', 'clara.nieto@ndmu.edu.ph', 'STU-2026-0054', 'BSCS', '3rd'],
-            ['Dante Flores', 'dante.flores@ndmu.edu.ph', 'STU-2026-0055', 'BSECE', '4th'],
+            ['Juan Dela Cruz', 'juan.delacruz@ndmu.edu.ph', '2026981', 'BSCE', '3rd'],
+            ['Ana Reyes', 'ana.reyes@ndmu.edu.ph', '2026982', 'BSIT', '4th'],
+            ['Kevin Aguila', 'kevin.aguila@ndmu.edu.ph', '2026983', 'BSARCH', '2nd'],
+            ['Clara Nieto', 'clara.nieto@ndmu.edu.ph', '2026984', 'BSCS', '3rd'],
+            ['Dante Flores', 'dante.flores@ndmu.edu.ph', '2026985', 'BSECE', '4th'],
         ];
 
         foreach ($accounts as [$name, $email, $studentId, $progCode, $yearLevel]) {
@@ -442,7 +442,7 @@ class AllUsersSeeder extends Seeder
         for ($number = 1; $number <= 11; $number++) {
             $email = "student.active{$number}@ndmu.edu.ph";
             $progCode = $programsByNumber[$number] ?? 'BSCS';
-            $stuId = sprintf('STU-2026-%04d', $number);
+            $stuId = sprintf('2026%03d', 900 + $number);
 
             $user = User::query()->updateOrCreate(
                 ['email' => $email],
@@ -481,7 +481,7 @@ class AllUsersSeeder extends Seeder
             ['email' => 'student.test@ndmu.edu.ph'],
             [
                 'name' => 'Test Student Researcher',
-                'student_id' => 'STU-TEST-0001',
+                'student_id' => '2026999',
                 'program' => $this->programLabel('BSCS'),
                 'password' => Hash::make($this->passwordFor('student.test@ndmu.edu.ph')),
                 'status' => AccountStatus::Active,
@@ -499,7 +499,7 @@ class AllUsersSeeder extends Seeder
                 ['user_id' => $user->id],
                 [
                     'program_id' => $prog->id,
-                    'student_number' => 'STU-TEST-0001',
+                    'student_number' => '2026999',
                     'year_level' => 3,
                 ],
             );

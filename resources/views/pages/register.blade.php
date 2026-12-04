@@ -128,10 +128,17 @@
                                         value="{{ old('student_id') }}"
                                         autocomplete="off"
                                         required
-                                        placeholder="STU-2026-0001"
+                                        inputmode="numeric"
+                                        maxlength="7"
+                                        pattern="[0-9]{7}"
+                                        aria-describedby="student-id-help"
+                                        placeholder="2024072"
                                         class="w-full pl-9 pr-3 py-2.5 bg-slate-50/80 hover:bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0e5c3a] focus:ring-4 focus:ring-emerald-600/12 transition-all shadow-2xs"
                                     >
                                 </div>
+                                <p id="student-id-help" class="text-xs text-slate-600">
+                                    First enrollment year (4 digits), followed by your enrollment number (3 digits).
+                                </p>
                             </div>
 
                             <!-- Institutional Email -->

@@ -35,7 +35,7 @@ class EmailVerificationTest extends TestCase
         $program = config('academic.programs.6.label');
 
         $response = $this->post('/register', [
-            'student_id' => '2026-00001',
+            'student_id' => '2026001',
             'name' => 'Juan Dela Cruz',
             'email' => 'juan.delacruz@ndmu.edu.ph',
             'program' => $program,
@@ -68,7 +68,7 @@ class EmailVerificationTest extends TestCase
         $program = config('academic.programs.6.label');
 
         $response = $this->post('/register', [
-            'student_id' => '2026-00002',
+            'student_id' => '2026002',
             'first_name' => 'Juan',
             'middle_name' => 'Silang',
             'last_name' => 'Dela Cruz',

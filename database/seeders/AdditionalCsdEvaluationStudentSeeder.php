@@ -34,7 +34,7 @@ class AdditionalCsdEvaluationStudentSeeder extends Seeder
                 if (User::query()->where('email', $email)->exists()) {
                     continue;
                 }
-                $studentNumber = sprintf('STU-CSD-EVAL-%03d', $number);
+                $studentNumber = sprintf('2026%03d', 950 + $number);
                 if (User::query()->where('student_id', $studentNumber)->exists()
                     || StudentProfile::query()->where('student_number', $studentNumber)->exists()) {
                     throw new LogicException("Student number {$studentNumber} already belongs to another account.");

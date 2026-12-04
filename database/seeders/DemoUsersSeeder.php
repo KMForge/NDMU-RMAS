@@ -101,7 +101,7 @@ class DemoUsersSeeder extends Seeder
             [
                 'name' => 'Juan Dela Cruz',
                 'email' => 'juan.delacruz@ndmu.edu.ph',
-                'student_id' => 'STU-2026-0051',
+                'student_id' => '2026981',
                 'program' => $this->programLabel('BSCE'),
                 'year_level' => '3rd',
                 'created_at' => now()->subDays(5),
@@ -109,7 +109,7 @@ class DemoUsersSeeder extends Seeder
             [
                 'name' => 'Ana Reyes',
                 'email' => 'ana.reyes@ndmu.edu.ph',
-                'student_id' => 'STU-2026-0052',
+                'student_id' => '2026982',
                 'program' => $this->programLabel('BSIT'),
                 'year_level' => '4th',
                 'created_at' => now()->subDays(3),
@@ -117,7 +117,7 @@ class DemoUsersSeeder extends Seeder
             [
                 'name' => 'Kevin Aguila',
                 'email' => 'kevin.aguila@ndmu.edu.ph',
-                'student_id' => 'STU-2026-0053',
+                'student_id' => '2026983',
                 'program' => $this->programLabel('BSARCH'),
                 'year_level' => '2nd',
                 'created_at' => now()->subDays(2),
@@ -125,7 +125,7 @@ class DemoUsersSeeder extends Seeder
             [
                 'name' => 'Clara Nieto',
                 'email' => 'clara.nieto@ndmu.edu.ph',
-                'student_id' => 'STU-2026-0054',
+                'student_id' => '2026984',
                 'program' => $this->programLabel('BSCS'),
                 'year_level' => '3rd',
                 'created_at' => now()->subDays(2),
@@ -133,7 +133,7 @@ class DemoUsersSeeder extends Seeder
             [
                 'name' => 'Dante Flores',
                 'email' => 'dante.flores@ndmu.edu.ph',
-                'student_id' => 'STU-2026-0055',
+                'student_id' => '2026985',
                 'program' => $this->programLabel('BSECE'),
                 'year_level' => '4th',
                 'created_at' => now()->subDay(),
@@ -166,7 +166,7 @@ class DemoUsersSeeder extends Seeder
                 ['email' => $email],
                 [
                     'name' => "Student Active {$i}",
-                    'student_id' => 'STU-2026-000'.$i,
+                    'student_id' => sprintf('2026%03d', 900 + $i),
                     'program' => $this->programLabel('BSCS'),
                     'year_level' => '3rd',
                     'password' => Hash::make('Password!12345'),
