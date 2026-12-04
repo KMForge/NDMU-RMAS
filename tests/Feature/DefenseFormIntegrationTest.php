@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\AccountStatus;
 use App\Enums\UserType;
+use App\Models\DefenseEvaluation;
 use App\Models\DefenseEvaluationRound;
 use App\Models\DefenseEvaluationRoundPanelist;
 use App\Models\DefenseRoom;
@@ -123,6 +124,8 @@ class DefenseFormIntegrationTest extends TestCase
 
     public function test_assigned_panelist_can_create_res_036_with_schedule_snapshot(): void
     {
+        $this->openEvaluationRound();
+
         $action = app(CreateOfficialFormInstance::class);
 
         $instance = $action->handle(
@@ -150,6 +153,8 @@ class DefenseFormIntegrationTest extends TestCase
 
     public function test_non_panelist_cannot_create_res_036(): void
     {
+        $this->openEvaluationRound();
+
         $action = app(CreateOfficialFormInstance::class);
 
         $this->expectException(InvalidArgumentException::class);
@@ -167,6 +172,8 @@ class DefenseFormIntegrationTest extends TestCase
 
     public function test_signature_hasher_includes_source_snapshot(): void
     {
+        $this->openEvaluationRound();
+
         $createAction = app(CreateOfficialFormInstance::class);
         $hasher = app(OfficialFormSignatureHasher::class);
 
@@ -203,6 +210,8 @@ class DefenseFormIntegrationTest extends TestCase
 
     public function test_res036_policy_blocks_mutations_and_evaluations_in_phase21(): void
     {
+        $this->openEvaluationRound();
+
         $createAction = app(CreateOfficialFormInstance::class);
         $instance = $createAction->handle(
             $this->panelist,
@@ -279,8 +288,10 @@ class DefenseFormIntegrationTest extends TestCase
         );
     }
 
-    public function test_historical_res036_snapshot_survives_reschedule(): void
+    public function test_reschedule_is_blocked_after_evaluation_round_opens(): void
     {
+        $this->openEvaluationRound();
+
         $createAction = app(CreateOfficialFormInstance::class);
         $instance = $createAction->handle(
             $this->panelist,
@@ -292,30 +303,26 @@ class DefenseFormIntegrationTest extends TestCase
             $this->schedule->id
         );
 
-        $historicalVersion = $instance->currentVersion;
-        $oldRoomCode = $historicalVersion->source_snapshot['room_code'];
-
-        $rescheduleAction = app(RescheduleDefense::class);
         $newStartsAt = Carbon::now()->addDays(5)->setHour(10)->setMinute(0);
-        $newEndsAt = (clone $newStartsAt)->addHours(2);
-
-        $rescheduleAction->handle(
+        $snapshot = $instance->currentVersion->source_snapshot;
+        $this->assertThrows(fn () => app(RescheduleDefense::class)->handle(
             $this->facilitator,
             $this->schedule->defense,
-            $this->schedule->id,
+            $instance->source_id,
             $this->room->id,
             $newStartsAt,
-            $newEndsAt,
+            (clone $newStartsAt)->addHours(2),
             'Rescheduled defense'
-        );
+        ), InvalidArgumentException::class, 'An evaluation round exists for this defense.');
 
-        $historicalVersion->refresh();
-        $this->assertEquals($oldRoomCode, $historicalVersion->source_snapshot['room_code']);
-        $this->assertEquals($this->schedule->id, $instance->source_id);
+        $this->assertSame($this->schedule->id, $this->schedule->defense->fresh()->current_schedule_id);
+        $this->assertSame($snapshot, $instance->currentVersion->fresh()->source_snapshot);
     }
 
     public function test_null_snapshot_preserves_old_hash_algorithm_and_tamper_detection(): void
     {
+        $this->openEvaluationRound();
+
         $createAction = app(CreateOfficialFormInstance::class);
         $hasher = app(OfficialFormSignatureHasher::class);
 
@@ -344,6 +351,8 @@ class DefenseFormIntegrationTest extends TestCase
 
     public function test_panelist_b_cannot_view_or_submit_panelist_a_res036_evaluation(): void
     {
+        $round = $this->openEvaluationRound(otherPanelist: $this->nonPanelist);
+
         $createAction = app(CreateOfficialFormInstance::class);
 
         $instance = $createAction->handle(
@@ -355,6 +364,7 @@ class DefenseFormIntegrationTest extends TestCase
             DefenseSchedule::class,
             $this->schedule->id
         );
+        $this->linkSubmittedEvaluation($instance, $round);
 
         $policy = app(OfficialFormInstancePolicy::class);
 
@@ -376,6 +386,8 @@ class DefenseFormIntegrationTest extends TestCase
 
     public function test_res036_not_in_pending_actions_for_other_panelist(): void
     {
+        $round = $this->openEvaluationRound(otherPanelist: $this->nonPanelist);
+
         $createAction = app(CreateOfficialFormInstance::class);
 
         $instance = $createAction->handle(
@@ -387,6 +399,7 @@ class DefenseFormIntegrationTest extends TestCase
             DefenseSchedule::class,
             $this->schedule->id
         );
+        $this->linkSubmittedEvaluation($instance, $round);
 
         $pendingService = app(GetPendingAcademicActionsForUser::class);
 
@@ -398,6 +411,19 @@ class DefenseFormIntegrationTest extends TestCase
     }
 
     public function test_open_defense_evaluation_round_appears_in_pending_actions_for_assigned_panelist(): void
+    {
+        $round = $this->openEvaluationRound();
+
+        $pendingService = app(GetPendingAcademicActionsForUser::class);
+        $panelistPending = $pendingService->execute($this->panelist);
+
+        $evalAction = $panelistPending->firstWhere('id', "defense-round-{$round->id}-evaluate");
+        $this->assertNotNull($evalAction);
+        $this->assertSame('res-036', $evalAction['form_code']);
+        $this->assertStringContainsString('Evaluate', $evalAction['action_label']);
+    }
+
+    private function openEvaluationRound(?User $otherPanelist = null): DefenseEvaluationRound
     {
         $defense = $this->schedule->defense;
         $assignment = $defense->activePanelAssignments->first();
@@ -420,12 +446,33 @@ class DefenseFormIntegrationTest extends TestCase
             'position' => 1,
         ]);
 
-        $pendingService = app(GetPendingAcademicActionsForUser::class);
-        $panelistPending = $pendingService->execute($this->panelist);
+        if ($otherPanelist !== null) {
+            $otherAssignment = $defense->activePanelAssignments()->create([
+                'user_id' => $otherPanelist->id,
+                'panel_position' => 2,
+                'assigned_by' => $this->facilitator->id,
+                'assigned_at' => now(),
+            ]);
+            $round->roundPanelists()->create([
+                'defense_panel_assignment_id' => $otherAssignment->id,
+                'panelist_user_id' => $otherPanelist->id,
+                'position' => 2,
+            ]);
+        }
 
-        $evalAction = $panelistPending->firstWhere('id', "defense-round-{$round->id}-evaluate");
-        $this->assertNotNull($evalAction);
-        $this->assertSame('res-036', $evalAction['form_code']);
-        $this->assertStringContainsString('Evaluate', $evalAction['action_label']);
+        return $round;
+    }
+
+    private function linkSubmittedEvaluation(OfficialFormInstance $instance, DefenseEvaluationRound $round): void
+    {
+        $roundPanelist = $round->roundPanelists()->where('panelist_user_id', $instance->initiated_by)->sole();
+        $evaluation = DefenseEvaluation::query()->create([
+            'defense_evaluation_round_id' => $round->id,
+            'round_panelist_id' => $roundPanelist->id,
+            'panelist_user_id' => $roundPanelist->panelist_user_id,
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ]);
+        $instance->update(['defense_evaluation_id' => $evaluation->id]);
     }
 }

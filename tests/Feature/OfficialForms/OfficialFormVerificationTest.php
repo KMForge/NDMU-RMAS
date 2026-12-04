@@ -14,7 +14,7 @@ use App\Models\User;
 use App\Models\UserSignature;
 use App\Modules\OfficialForms\Actions\ApplyOfficialFormSignature;
 use App\Modules\OfficialForms\Actions\CreateOfficialFormInstance;
-use App\Modules\OfficialForms\Actions\SaveOfficialFormDraft;
+use App\Modules\OfficialForms\Actions\SubmitOfficialFormVersion;
 use App\Modules\OfficialForms\Actions\SyncOfficialFormCatalog;
 use App\Modules\OfficialForms\Services\OfficialFormVerificationService;
 use Database\Seeders\RolePermissionSeeder;
@@ -62,29 +62,7 @@ class OfficialFormVerificationTest extends TestCase
 
     public function test_verification_status_changes_to_historical_when_new_version_becomes_current(): void
     {
-        $student = User::factory()->create([
-            'user_type' => UserType::Student,
-            'status' => AccountStatus::Active,
-            'approved_at' => now(),
-            'email_verified_at' => now(),
-        ]);
-        $student->assignRole('student');
-        Permission::findOrCreate('forms.res-049.sign');
-        $student->givePermissionTo('forms.res-049.sign');
-
-        $group = $this->createGroup(leader: $student);
-        $student->update(['research_class_group_id' => $group->id]);
-
-        $instance = app(CreateOfficialFormInstance::class)->handle($student, 'RES-049', $group->id, null, 'general');
-        $this->enrollSignature($student);
-
-        app(ApplyOfficialFormSignature::class)->handle(
-            $student,
-            $instance->id,
-            $instance->current_version_id,
-            'sign_authorship'
-        );
-        $instance->refresh();
+        [$adviser, $instance] = $this->createSignedInstance('RES-040');
 
         $v1Id = $instance->current_version_id;
 
@@ -92,8 +70,7 @@ class OfficialFormVerificationTest extends TestCase
             ->where('official_form_version_id', $v1Id)
             ->first();
 
-        // Create v2 draft
-        app(SaveOfficialFormDraft::class)->handle($student, $instance, ['authorship_confirmed' => true]);
+        app(SubmitOfficialFormVersion::class)->handle($adviser, $instance, ['date' => '2026-08-15']);
         $instance->refresh();
 
         $verifier = app(OfficialFormVerificationService::class);
