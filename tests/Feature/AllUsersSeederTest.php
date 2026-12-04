@@ -33,7 +33,7 @@ class AllUsersSeederTest extends TestCase
         $this->assertSame(AccountStatus::Active, $activeStudent->status);
         $this->assertTrue($activeStudent->hasRole('student'));
         $this->assertSame(UserType::Student, $activeStudent->user_type);
-        $this->assertTrue(Hash::check('Password!12345', $admin->password));
-        $this->assertTrue(Hash::check('TestOnly!2345', $testStudent->password));
+        $this->assertTrue(Hash::check('Administrator!12345', $admin->password));
+        $this->assertTrue(Hash::check('Password!12345', $testStudent->password));
     }
 }

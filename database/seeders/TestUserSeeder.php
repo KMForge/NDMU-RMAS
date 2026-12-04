@@ -27,7 +27,7 @@ class TestUserSeeder extends Seeder
             ['email' => 'student.test@ndmu.edu.ph'],
             [
                 'name' => 'Test Student Researcher',
-                'password' => Hash::make('TestOnly!2345'),
+                'password' => Hash::make('Password!12345'),
                 'status' => AccountStatus::Active,
                 'approved_at' => now(),
                 'email_verified_at' => now(),
@@ -36,7 +36,7 @@ class TestUserSeeder extends Seeder
 
         $user->syncRoles('student-researcher');
 
-        $this->command?->info('Test user created: student.test@ndmu.edu.ph / TestOnly!2345');
+        $this->command?->info('Test user created: student.test@ndmu.edu.ph');
         $this->command?->warn('Use this account only for local development and testing.');
     }
 }

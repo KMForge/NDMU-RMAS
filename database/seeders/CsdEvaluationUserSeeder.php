@@ -24,6 +24,10 @@ class CsdEvaluationUserSeeder extends Seeder
 
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new LogicException('CsdEvaluationUserSeeder can only run in local or testing environments.');
+        }
+
         $this->call([
             RolePermissionSeeder::class,
             AcademicStructureSeeder::class,

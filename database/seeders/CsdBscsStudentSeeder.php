@@ -83,6 +83,10 @@ class CsdBscsStudentSeeder extends Seeder
 
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new LogicException('CsdBscsStudentSeeder can only run in local or testing environments.');
+        }
+
         $program = Program::query()
             ->with('department')
             ->where('code', 'BSCS')

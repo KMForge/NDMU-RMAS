@@ -18,6 +18,10 @@ class AdditionalCsdEvaluationStudentSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new LogicException('AdditionalCsdEvaluationStudentSeeder can only run in local or testing environments.');
+        }
+
         $program = Program::query()->with('department')->where('code', 'BSIT')
             ->whereHas('department', fn ($query) => $query->where('code', 'CSD'))->firstOrFail();
         $role = Role::query()->where('name', 'student')->where('guard_name', 'web')->firstOrFail();

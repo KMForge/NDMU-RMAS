@@ -11,6 +11,10 @@ class DemoUsersSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new \LogicException('DemoUsersSeeder can only run in local or testing environments.');
+        }
+
         $college = config('academic.college.name');
 
         // 1. Staff and Admin Users (Active)
@@ -82,7 +86,7 @@ class DemoUsersSeeder extends Seeder
                 ['email' => $s['email']],
                 [
                     'name' => $s['name'],
-                    'password' => Hash::make('Password!12345'),
+                    'password' => Hash::make($s['role'] === 'system-administrator' ? SystemAdministratorSeeder::DEVELOPMENT_PASSWORD : 'Password!12345'),
                     'status' => AccountStatus::Active,
                     'approved_at' => now()->subMonths(6),
                     'email_verified_at' => now()->subMonths(6),

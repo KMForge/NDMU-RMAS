@@ -18,7 +18,7 @@ class AllUsersSeeder extends Seeder
      * Local/testing login credentials. Keep one account per line for easy reference.
      */
     private const LOGIN_ACCOUNTS = [
-        ['role' => 'System administrator', 'email' => 'admin@ndmu.edu.ph', 'password' => 'Password!12345'],
+        ['role' => 'System administrator', 'email' => 'admin@ndmu.edu.ph', 'password' => SystemAdministratorSeeder::DEVELOPMENT_PASSWORD],
         ['role' => 'College dean', 'email' => 'l.castillo@ndmu.edu.ph', 'password' => 'Password!12345'],
         // CSD
         ['role' => 'CSD Facilitator / Adviser', 'email' => 'r.dela-paz@ndmu.edu.ph', 'password' => 'Password!12345'],
@@ -49,7 +49,7 @@ class AllUsersSeeder extends Seeder
         // Students
         ['role' => 'Student (active 1 - leader)', 'email' => 'student.active1@ndmu.edu.ph', 'password' => 'Password!12345'],
         ['role' => 'Student (active 2)', 'email' => 'student.active2@ndmu.edu.ph', 'password' => 'Password!12345'],
-        ['role' => 'Automated test student', 'email' => 'student.test@ndmu.edu.ph', 'password' => 'TestOnly!2345'],
+        ['role' => 'Automated test student', 'email' => 'student.test@ndmu.edu.ph', 'password' => 'Password!12345'],
         // CSD Faculty
         ['role' => 'CSD Facilitator - Vince Marc B. Sabado', 'email' => 'vm.sabado@ndmu.edu.ph', 'password' => 'Password!12345'],
         ['role' => 'CSD Adviser / Panelist - Aliah Chavy B. Sabado', 'email' => 'ac.sabado@ndmu.edu.ph', 'password' => 'Password!12345'],
@@ -83,6 +83,13 @@ class AllUsersSeeder extends Seeder
     {
         $email = config('ndmu-rmas.bootstrap_admin.email');
         $password = config('ndmu-rmas.bootstrap_admin.password');
+
+        if (! app()->environment(['local', 'testing'])
+            && in_array($password, [SystemAdministratorSeeder::DEVELOPMENT_PASSWORD, 'Password!12345'], true)) {
+            $this->command?->warn('Bootstrap administrator skipped because a development password was configured.');
+
+            return;
+        }
 
         if (! is_string($email) || $email === '' || ! is_string($password) || strlen($password) < 12) {
             $this->command?->warn('Bootstrap administrator skipped; configure a strong ADMIN_EMAIL and ADMIN_PASSWORD.');
