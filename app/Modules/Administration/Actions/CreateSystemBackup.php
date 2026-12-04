@@ -4,6 +4,7 @@ namespace App\Modules\Administration\Actions;
 
 use App\Models\SystemBackup;
 use App\Models\User;
+use App\Modules\Administration\Services\MySqlBackupClient;
 use App\Modules\AuditLogs\Services\AuditLogWriter;
 use App\Modules\AuditLogs\ValueObjects\AuditRequestContext;
 use Illuminate\Support\Facades\Cache;
@@ -34,7 +35,7 @@ final class CreateSystemBackup
             throw new RuntimeException('Another system backup is already running.');
         }
 
-        $stamp = now()->format('Y-m-d-His');
+        $stamp = now()->format('Y-m-d-His').'-'.bin2hex(random_bytes(8));
         $backup = SystemBackup::query()->create([
             'filename' => "ndmu-rmas-{$stamp}.zip",
             'storage_disk' => (string) config('backups.disk', 'local'),
@@ -115,9 +116,15 @@ final class CreateSystemBackup
 
     private function dumpDatabase(string $target): void
     {
+        if (DB::getDriverName() === 'mysql') {
+            app(MySqlBackupClient::class)->dump($target);
+
+            return;
+        }
+
         $connection = config('database.connections.'.config('database.default'));
         if (($connection['driver'] ?? null) !== 'pgsql') {
-            throw new RuntimeException('System backups currently require the PostgreSQL database driver.');
+            throw new RuntimeException('System backups require MySQL or PostgreSQL.');
         }
 
         $binary = (string) config('backups.pg_dump_binary', 'pg_dump');
@@ -254,17 +261,18 @@ final class CreateSystemBackup
                 }
             }
 
+            $driver = DB::getDriverName();
             $manifest = [
                 'backup_format_version' => 2,
                 'application' => config('app.name'),
                 'created_at' => now()->toIso8601String(),
-                'database_driver' => 'pgsql',
+                'database_driver' => $driver,
                 'database_scope' => 'complete_schema_and_data',
-                'database_dump_format' => 'postgresql_custom',
+                'database_dump_format' => $driver === 'mysql' ? 'mysql_sql' : 'postgresql_custom',
                 'database_dump_bytes' => filesize($databaseDump) ?: 0,
                 'database_dump_sha256' => hash_file('sha256', $databaseDump),
                 'database_public_table_count' => DB::table('information_schema.tables')
-                    ->where('table_schema', 'public')
+                    ->where('table_schema', $driver === 'mysql' ? DB::connection()->getDatabaseName() : 'public')
                     ->where('table_type', 'BASE TABLE')
                     ->count(),
                 'laravel_version' => app()->version(),

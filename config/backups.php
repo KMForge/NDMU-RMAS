@@ -3,6 +3,8 @@
 return [
     'disk' => env('BACKUP_DISK', 'local'),
     'directory' => env('BACKUP_DIRECTORY', 'system-backups'),
+    'mysqldump_binary' => env('BACKUP_MYSQLDUMP_BINARY', 'mysqldump'),
+    'mysql_binary' => env('BACKUP_MYSQL_BINARY', 'mysql'),
     'pg_dump_binary' => env('BACKUP_PG_DUMP_BINARY', 'pg_dump'),
     'pg_restore_binary' => env('BACKUP_PG_RESTORE_BINARY', 'pg_restore'),
     'pg_dump_docker_container' => env('BACKUP_PG_DUMP_DOCKER_CONTAINER'),

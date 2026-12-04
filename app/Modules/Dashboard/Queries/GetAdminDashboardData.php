@@ -214,7 +214,7 @@ class GetAdminDashboardData
 
     private function backupDependenciesAreConfigured(): bool
     {
-        if (! class_exists(\ZipArchive::class) || config('database.default') !== 'pgsql') {
+        if (! class_exists(\ZipArchive::class) || ! in_array(DB::getDriverName(), ['pgsql', 'mysql'], true)) {
             return false;
         }
 

@@ -62,7 +62,7 @@ final class ImportSystemBackup
                     'sha256' => $inspection['archive_sha256'],
                     'manifest' => $inspection['manifest'],
                     'verification_status' => 'verified',
-                    'verification_message' => 'Imported archive and complete PostgreSQL dump passed integrity validation.',
+                    'verification_message' => 'Imported archive and complete database dump passed integrity validation.',
                     'verified_at' => now(),
                     'verified_by' => $actor->getKey(),
                     'triggered_by' => $actor->getKey(),

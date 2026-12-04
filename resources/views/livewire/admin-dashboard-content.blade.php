@@ -362,7 +362,7 @@
                 'reports' => ['eyebrow' => 'NDMU-RMAS Administration', 'title' => 'Reports & Analytics', 'description' => 'Review operational metrics and research-system outcomes.', 'icon' => 'ph-chart-bar'],
                 'audit' => ['eyebrow' => 'NDMU-RMAS Administration', 'title' => 'Audit Logs', 'description' => 'Review security-relevant and administrative activity.', 'icon' => 'ph-list-magnifying-glass'],
                 'configuration' => ['eyebrow' => 'NDMU-RMAS Administration', 'title' => 'Institutional Configuration', 'description' => 'Manage academic structure, defense rooms, and official-form availability with audited controls.', 'icon' => 'ph-sliders-horizontal'],
-                'backups' => ['eyebrow' => 'NDMU-RMAS Administration', 'title' => 'Backup Management', 'description' => 'Protect PostgreSQL data and private system files with verified backup archives.', 'icon' => 'ph-database'],
+                'backups' => ['eyebrow' => 'NDMU-RMAS Administration', 'title' => 'Backup Management', 'description' => 'Protect database data and private system files with verified backup archives.', 'icon' => 'ph-database'],
             ]" />
             <!-- Alert / Success Notification Banner -->
             @if ($successMessage)

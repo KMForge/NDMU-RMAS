@@ -44,7 +44,7 @@ final class VerifySystemBackup
 
             $backup->update([
                 'verification_status' => 'verified',
-                'verification_message' => 'Checksum, safe archive structure, manifest, and complete PostgreSQL database dump validated.',
+                'verification_message' => 'Checksum, safe archive structure, manifest, and complete database dump validated.',
                 'manifest' => $inspection['manifest'],
                 'verified_at' => now(),
                 'verified_by' => $actor->getKey(),

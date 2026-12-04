@@ -62,20 +62,21 @@ final class SystemBackupArchiveInspector
             $manifestJson = $zip->getFromName('manifest.json');
             $databaseEntry = $zip->statName('database/database.dump');
             if (! is_string($manifestJson) || $databaseEntry === false || (int) ($databaseEntry['size'] ?? 0) === 0) {
-                throw new RuntimeException('The backup is missing its manifest or complete PostgreSQL database dump.');
+                throw new RuntimeException('The backup is missing its manifest or complete database dump.');
             }
 
             $manifest = json_decode($manifestJson, true, flags: JSON_THROW_ON_ERROR);
             if (! is_array($manifest)
                 || ($manifest['application'] ?? null) !== config('app.name')
-                || ($manifest['database_driver'] ?? null) !== 'pgsql') {
-                throw new RuntimeException('The backup manifest does not belong to this PostgreSQL application.');
+                || ! in_array($manifest['database_driver'] ?? null, ['pgsql', 'mysql'], true)
+                || (($manifest['database_driver'] ?? null) === 'mysql' && ($manifest['database_dump_format'] ?? null) !== 'mysql_sql')) {
+                throw new RuntimeException('The backup manifest does not belong to this application or uses an unsupported database backup format.');
             }
 
             $databaseSha256 = $this->hashEntry($zip, 'database/database.dump');
             if (isset($manifest['database_dump_sha256'])
                 && ! hash_equals((string) $manifest['database_dump_sha256'], $databaseSha256)) {
-                throw new RuntimeException('The PostgreSQL dump checksum does not match the backup manifest.');
+                throw new RuntimeException('The database dump checksum does not match the backup manifest.');
             }
 
             return [
@@ -96,7 +97,7 @@ final class SystemBackupArchiveInspector
     {
         $stream = $zip->getStream($name);
         if (! is_resource($stream)) {
-            throw new RuntimeException('The PostgreSQL dump cannot be read from the archive.');
+            throw new RuntimeException('The database dump cannot be read from the archive.');
         }
 
         $hash = hash_init('sha256');

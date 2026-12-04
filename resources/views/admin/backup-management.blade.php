@@ -5,7 +5,7 @@
             <div>
                 <p class="text-[10px] font-black uppercase tracking-[0.18em] text-[#f6cf69]">Protected administration</p>
                 <h1 class="mt-2 font-heading text-3xl font-black">Backup Management</h1>
-                <p class="mt-2 max-w-3xl text-sm leading-6 text-emerald-50/85">Create, import, verify, download, and restore complete PostgreSQL application-database archives with protected private files.</p>
+                <p class="mt-2 max-w-3xl text-sm leading-6 text-emerald-50/85">Create, import, verify, download, and restore complete application database archives with protected private files.</p>
             </div>
             <button type="button" wire:click="runSystemBackup" wire:loading.attr="disabled" wire:target="runSystemBackup" class="inline-flex min-w-44 items-center justify-center gap-2 rounded-2xl bg-[#eebc3f] px-5 py-3 text-sm font-black text-[#073823] shadow-lg transition hover:bg-[#ffd66b] disabled:cursor-wait disabled:opacity-60">
                 <i class="ph ph-play-circle text-lg" wire:loading.remove wire:target="runSystemBackup"></i>

@@ -4,6 +4,7 @@ namespace App\Modules\Administration\Actions;
 
 use App\Models\SystemBackup;
 use App\Models\User;
+use App\Modules\Administration\Services\MySqlBackupClient;
 use App\Modules\Administration\Services\SystemBackupArchiveInspector;
 use App\Modules\AuditLogs\Services\AuditLogWriter;
 use App\Modules\AuditLogs\ValueObjects\AuditRequestContext;
@@ -48,11 +49,15 @@ final class RestoreSystemBackup
         $backupSnapshot = $backup->toArray();
         $safetyBackup = null;
         $maintenanceEnabled = false;
+        $keepMaintenanceEnabled = false;
 
         try {
             File::ensureDirectoryExists($workDirectory, 0700, true);
             $this->copyStoredArchive($backup, $archivePath);
             $inspection = $this->inspector->inspect($archivePath, $backup->size_bytes, $backup->sha256);
+            if (($inspection['manifest']['database_driver'] ?? null) !== DB::getDriverName()) {
+                throw new RuntimeException('The backup database engine must match the active database engine.');
+            }
             $this->extractRestorePayload($archivePath, $databaseDump, $privateStage);
 
             // A current-state archive is mandatory before any destructive database operation.
@@ -60,11 +65,15 @@ final class RestoreSystemBackup
 
             Artisan::call('down', ['--retry' => 60]);
             $maintenanceEnabled = true;
+            // MySQL schema changes commit independently. Keep a partially restored database offline.
+            $keepMaintenanceEnabled = DB::getDriverName() === 'mysql';
             $this->restoreDatabase($databaseDump);
 
             DB::purge((string) config('database.default'));
             DB::reconnect((string) config('database.default'));
-            Artisan::call('migrate', ['--force' => true]);
+            if (Artisan::call('migrate', ['--force' => true]) !== 0) {
+                throw new RuntimeException('Post-restore database migrations failed. The pre-restore safety backup remains available.');
+            }
 
             if (($inspection['manifest']['includes_private_files'] ?? false) === true) {
                 $this->restorePrivateFiles($privateStage);
@@ -75,7 +84,7 @@ final class RestoreSystemBackup
             $restoredActor = User::query()->where('email', $actorEmail)->first();
             $restoredBackup = $this->registerArchiveAfterRestore($backupSnapshot, $restoredActor, [
                 'restore_status' => 'restored',
-                'restore_message' => 'Complete PostgreSQL data and included private files were restored successfully.',
+                'restore_message' => 'Complete database data and included private files were restored successfully.',
                 'restored_at' => now(),
                 'restored_by' => $restoredActor?->getKey(),
                 'manifest' => $inspection['manifest'],
@@ -98,7 +107,10 @@ final class RestoreSystemBackup
                 allowSystemActor: true,
             );
 
-            return $restoredBackup->refresh();
+            $restoredBackup->refresh();
+            $keepMaintenanceEnabled = false;
+
+            return $restoredBackup;
         } catch (Throwable $exception) {
             $message = mb_substr(trim(strip_tags($exception->getMessage())), 0, 1000);
             $this->recordFailure($backupSnapshot, $actorEmail, $message);
@@ -109,7 +121,7 @@ final class RestoreSystemBackup
             // directory cleanup cannot turn a successful restore into a 500.
             $this->refreshExecutionTimeLimit();
 
-            if ($maintenanceEnabled) {
+            if ($maintenanceEnabled && ! $keepMaintenanceEnabled) {
                 Artisan::call('up');
             }
             File::deleteDirectory($workDirectory);
@@ -195,9 +207,15 @@ final class RestoreSystemBackup
 
     private function restoreDatabase(string $databaseDump): void
     {
+        if (DB::getDriverName() === 'mysql') {
+            app(MySqlBackupClient::class)->restore($databaseDump);
+
+            return;
+        }
+
         $connection = config('database.connections.'.config('database.default'));
         if (($connection['driver'] ?? null) !== 'pgsql') {
-            throw new RuntimeException('System restore requires the PostgreSQL database driver.');
+            throw new RuntimeException('System restore requires MySQL or PostgreSQL.');
         }
 
         $binary = (string) config('backups.pg_restore_binary', 'pg_restore');
